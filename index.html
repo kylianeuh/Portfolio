@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Portfolio de Kylian LEGEAY - Un Scénario Interactif</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="text/javascript" src="https://cdn.emailjs.com/dist/email.min.js"></script>
+
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Special+Elite&display=swap"
+        rel="stylesheet">
+
+    <style>
+        .notification {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: #28a745; /* Vert pour une confirmation */
+        color: white;
+        padding: 15px;
+        border-radius: 5px;
+        font-size: 16px;
+        box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+        display: none;
+        z-index: 9999;
+        opacity: 0;
+        animation: fadeInOut 3s ease-in-out forwards;
+    }
+
+    @keyframes fadeInOut {
+        0% {
+            opacity: 0;
+        }
+        20% {
+            opacity: 1;
+        }
+        80% {
+            opacity: 1;
+        }
+        100% {
+            opacity: 0;
+        }
+    }
+
+        body {
+            background-color: #F3EEE4;
+            color: #1a1a1a;
+            font-family: 'Courier Prime', monospace;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        .font-scene-heading {
+            font-family: 'Special Elite', cursive;
+        }
+
+        nav.action {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .script-container {
+            max-width: 800px;
+            margin: auto;
+            padding: 5vh 2rem;
+        }
+
+        .scene-heading {
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-top: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .character {
+            text-transform: uppercase;
+            text-align: center;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .dialogue {
+            text-align: left;
+            max-width: 40ch;
+            margin-left: auto;
+            margin-right: auto;
+            margin-bottom: 1rem;
+            padding: 0 1rem;
+        }
+
+        .parenthetical {
+            text-align: center;
+            color: #555;
+            margin-bottom: 0.5rem;
+        }
+
+        .action {
+            text-align: left;
+            margin-bottom: 1rem;
+            white-space: pre-wrap;
+        }
+
+        .script-link {
+            cursor: pointer;
+            text-decoration: underline;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+
+        .script-link {
+            color: #005A9C;
+        }
+
+        .script-link:hover {
+            color: #D9534F;
+        }
+
+        .script-link.active {
+            color: #D9534F;
+            background-color: rgba(217, 83, 79, 0.1);
+        }
+
+        .image-preview-link {
+            color: #008f53;
+        }
+
+        .theme-button,
+        .submit-button {
+            background-color: #1a1a1a;
+            color: #F3EEE4;
+        }
+
+        input,
+        textarea {
+            background-color: transparent;
+            border-bottom: 2px solid #a0aec0;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: #1a1a1a;
+            outline: none;
+        }
+
+        /* --- STYLES POUR LE DARK MODE --- */
+        body.dark-mode {
+            background-color: #1a1a1a;
+            color: #F3EEE4;
+        }
+
+        .dark-mode .parenthetical {
+            color: #aaa;
+        }
+
+        .dark-mode .script-link {
+            color: #60a5fa;
+        }
+
+        .dark-mode .script-link:hover {
+            color: #f87171;
+        }
+
+        .dark-mode .script-link.active {
+            color: #f87171;
+            background-color: rgba(248, 113, 113, 0.1);
+        }
+
+        .dark-mode .image-preview-link {
+            color: #34d399;
+        }
+
+        .dark-mode .theme-button,
+        .dark-mode .submit-button {
+            background-color: #F3EEE4;
+            color: #1a1a1a;
+        }
+
+        .dark-mode input,
+        .dark-mode textarea {
+            border-bottom-color: #718096;
+        }
+
+        .dark-mode input:focus,
+        .dark-mode textarea:focus {
+            border-color: #F3EEE4;
+        }
+
+        .dark-mode .border-gray-300 {
+            border-color: #4a5568;
+        }
+
+        /* --- STYLES UTILITAIRES --- */
+        .fade-in {
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hidden-section,
+        #image-viewer.hidden {
+            display: none;
+        }
+
+        /* --- STYLES DE LA VISIONNEUSE D'IMAGE --- */
+        #image-preview-container {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s ease-in-out;
+            border: 4px solid #1a1a1a;
+            background-color: #F3EEE4;
+            padding: 5px;
+            box-shadow: 7px 7px 20px rgba(0, 0, 0, 0.3);
+            max-width: 300px;
+        }
+
+        #image-preview-container img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .dark-mode #image-preview-container {
+            border-color: #F3EEE4;
+            background-color: #1a1a1a;
+        }
+
+        #image-viewer {
+            display: flex;
+            animation: fadeInViewer 0.3s ease;
+        }
+
+        @keyframes fadeInViewer {
+            from {
+                opacity: 0;
+                transform: scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        #viewer-bg {
+            background-color: #F3EEE4;
+            /* Fond pour mode clair */
+        }
+
+        .dark-mode #viewer-bg {
+            background-color: #1a1a1a;
+            /* Fond pour mode sombre */
+        }
+    </style>
+</head>
+
+<body class="w-full min-h-screen">
+
+    <div class="fixed top-4 right-4 z-10">
+        <button id="theme-toggle-btn"
+            class="theme-button font-bold py-2 px-4 transition-colors duration-300 text-xs uppercase">Passer au
+            noir</button>
+    </div>
+
+    <div id="image-preview-container">
+        <img id="preview-img" src="" alt="Aperçu du projet">
+    </div>
+    <div id="image-viewer" class="fixed inset-0 z-50 hidden items-center justify-center">
+        <div id="viewer-bg" class="absolute inset-0 bg-opacity-90 cursor-pointer"></div>
+        <button id="close-viewer-btn"
+            class="absolute top-6 left-6 z-20 theme-button font-bold py-2 px-4 text-xs uppercase hover:opacity-80 transition-opacity">[
+            RETOUR ]</button>
+        <div id="viewer-spinner"
+            class="absolute z-10 w-12 h-12 border-4 border-gray-400 border-t-gray-700 rounded-full animate-spin"></div>
+        <div class="relative z-10 p-4">
+            <img id="viewer-img" src="" alt="Image du projet en grand format"
+                class="block max-h-[85vh] max-w-[90vw] object-contain shadow-2xl">
+        </div>
+    </div>
+
+
+    <div class="script-container">
+        <div id="title-page" class="text-center fade-in">
+            <h1 class="font-scene-heading text-4xl md:text-5xl">PORTFOLIO MMXXVI</h1>
+            <p class="mt-4 text-lg">Un Scénario par</p>
+            <p class="mt-2 text-2xl font-bold">Kylian LEGEAY</p>
+            <div class="my-16 border-t border-b border-gray-300 py-8">
+                <p>Basé sur une histoire vraie.</p>
+                <p>Celle d'un futur developpeur web</p>
+            </div>
+            <button id="start-reading-btn"
+                class="submit-button font-bold py-3 px-6 hover:opacity-80 transition-opacity duration-300">
+                COMMENCER LA LECTURE
+            </button>
+        </div>
+
+        <main id="script-content" class="hidden-section">
+            <div class="scene-heading">
+                <p>INT. PORTFOLIO NUMÉRIQUE - JOUR</p>
+            </div>
+            <div class="action">Un CURSEUR clignote. Le texte se tape à l'écran, comme sur une vieille machine à écrire.
+                C'est l'histoire d'un parcours, racontée à travers des scènes interactives.</div>
+            <div class="character">
+                <p>KYLIAN LEGEAY</p>
+            </div>
+            <div class="parenthetical">
+                <p>(voix off)</p>
+            </div>
+            <div class="dialogue">
+                <p>Bienvenue. Chaque partie de ce script est un chapitre de mon histoire. Naviguez en cliquant sur les
+                    <span class="script-link">[TEXTES SOULIGNÉS]</span> pour découvrir les différentes scènes.
+                    Vous pouvez aussi clicker sur les <span class="image-preview-link font-bold underline">[Textes
+                        soulignés]</span> pour voir les images liés au projet
+                </p>
+            </div>
+            <nav class="action text-center my-8 space-x-4">
+                <span class="script-link nav-link" data-target="about">[LE PERSONNAGE PRINCIPAL]</span>
+                <span class="script-link nav-link" data-target="projects">[LES PROJETS]</span>
+                <span class="script-link nav-link" data-target="contact">[SCÈNE FINALE - CONTACT]</span>
+            </nav>
+
+            <div id="sections-container">
+                <section id="projects" class="content-section hidden-section">
+                    <div class="scene-heading">
+                        <p>LES PROJETS</p>
+                    </div>
+                    <div id="project-list" class="action"></div>
+                    <div id="project-details" class="mt-8 border-t border-gray-300 pt-8"></div>
+                </section>
+                <section id="about" class="content-section">
+                    <div class="scene-heading">
+                        <p>DÉCOR : LE BUREAU DU CRÉATIF - JOUR</p>
+                    </div>
+                    <div class="action">Une lumière douce illumine la pièce. Sur un bureau, des carnets de croquis
+                        côtoient un ordinateur portable moderne. C'est ici que les idées prennent vie.</div>
+                    <div class="character">
+                        <p>KYLIAN LEGEAY</p>
+                    </div>
+                    <div class="dialogue">
+                        <p>J'ai 21 ans et je suis actuellement en deuxième année de DUT MMI (Métiers du Multimédia et de
+                            l'Internet), spécialisé dans le parcours développement web. Cette formation
+                            pluridisciplinaire m'a donné une vision à 360° du monde numérique, du design à la
+                            communication.</p>
+                        <p class="mt-4">Mais c'est dans la logique et la créativité du code que je me suis vraiment
+                            trouvé. Pour moi, chaque ligne est un mot, et chaque projet, une histoire à raconter.</p>
+                    </div>
+                    <div class="action"><span class="font-bold uppercase">COMPÉTENCES CLÉS :</span> JavaScript, React,
+                        HTML/CSS, Figma, Node.js.</div>
+                </section>
+                <section id="contact" class="content-section hidden-section">
+                    <div class="scene-heading">
+                        <p>EXT. CAFÉ - NUIT</p>
+                    </div>
+                    <div class="action">Un téléphone vibre sur une table. C'est peut-être un producteur, un recruteur,
+                        ou un futur collaborateur, prêt à discuter du prochain grand projet. C'est peut-être vous.</div>
+                        <form id="contact-form" class="action space-y-4 mt-6">
+                            <p>LAISSEZ VOTRE MESSAGE.</p>
+                            <div><input type="text" id="name" placeholder="VOTRE NOM" class="w-full p-2"></div>
+                            <div><input type="email" id="email" placeholder="VOTRE EMAIL" class="w-full p-2"></div>
+                            <div><textarea id="message" rows="4" placeholder="VOTRE SYNOPSIS..." class="w-full p-2"></textarea></div>
+                            <button type="submit" class="submit-button font-bold py-2 px-4 hover:opacity-80 transition-opacity duration-300">ENVOYER</button>
+                        </form>
+                </section>
+            </div>
+            <div class="scene-heading text-center mt-16">
+                <p>Phone: <a href="tel:+33656675624" class="text-[#005A9C] underline">[06.56.67.56.24]</a></p>
+                <p>Mail: <a href="mailto:kylianlegeay.pro@gmail.com" class="text-[#005A9C] underline ">[kylianlegeay.pro@gmail.com]</a></p>
+            </div>
+        </main>
+    </div>
+
+    <div id="notification" class="notification">
+        Votre message a été envoyé avec succès !
+    </div>
+
+    <script>
+        const projectsData = [
+            {
+                "id": "projet-teckel-cards-1761226009365",
+                "title": "TECKEL CARDS",
+                "tagline": "Entre hasard et stratégie, TeckelCards transforme le clic en collection.",
+                "logline": "\n\nINT. APPARTEMENT SOMBRE — 2023.\n\nUne simple envie de créer un site d’ouverture de cartes devient un univers complet.\nDes boosters, des probabilités, des collections, un marché, des teckels.\nEntre hasard et stratégie, TeckelCards naît d’une question : et si les cartes vivaient sur le web ? \n\nPremière version.\nTout commence par des pages simples : un index, un système d’ouverture, une collection rudimentaire.\nLes interfaces sont encore brutes — [Index], [Collection 1], [Collection 2].\nMais l’idée est là : un joueur, un booster, trois cartes (ou plus) à révéler.\nDerrière chaque clic, un tirage calculé, une rareté, un algorithme de probabilité encore expérimental [Résultat algorithme].\n\nL’objectif : poser les fondations d’un écosystème vivant, connecté à une base de données.\n\n\nINT. APPARTEMENT TRÈS SOMBRE — 2024.\n\nLes mécaniques se construisent au fur et à mesure.\nLes cartes deviennent évolutives, le joueur peut transformer ses cartes en cartes plus rares et compliqué à obtenir.\nLa collection se structure : un seul exemplaire par carte, affiché avec son rang le plus élevé.\nLa vente directe et le marché apparaissent, donnant une dimension économique au projet et un aspect communautaire.\n[Marché]\n\nPetit à petit, le code se complexifie — Node.js, Express, PostgreSQL, EJS, Tailwind.\nLe projet n’est plus un simple jeu : c’est une application complète, entre front et back, data et design.\n\n\nINT. APPARTEMENT VRAIMENT TRÈS SOMBRE — 2025.\n\nVersion finale.\nTout est repensé, affiné, équilibré.\nLes pages se colorent, la navigation devient fluide.\nL’utilisateur arrive sur le site [VF Accueil],s'inscrit [VF User Connecté], ouvre son booster [VF Booster], et admire sa collection [VF Collection]\n\nChaque carte raconte une évolution : du prototype brut à l’univers cohérent. [Carte V1] [Cartes VF]\n\nUn projet complet pensé, développé et designé dans sa totalité :\n— Gestion utilisateur, envoie de mail a la connexion, probabilités d’ouverture, raretés, rang, marché, et système de jeu original imaginé entièrement (en production).\n— Base de données relationnelle pensée pour évoluer sans doublons.\n— Interfaces adaptées au joueur, accessibles, ludiques et visuellement cohérentes.\n\nUn site où le hasard, la stratégie et le design se rencontrent.\nUn projet qui prouve qu’entre un amour pour les teckels et un amour pour le code, il n’y a qu’un clic, et une idée.\n\n\n",
+                "tech": [
+                    "TECHNOLOGIES : Node.js",
+                    "Express",
+                    "PostgreSQL",
+                    "EJS",
+                    "TailwindCSS"
+                ],
+                "liveLink": "#",
+                "repoLink": "#",
+                "images": {
+                    "Index": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/Teckel-index.png",
+                    "Collection 1": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/Teckel-collection-1.png",
+                    "Collection 2": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/Teckel-collection-2.png",
+                    "Résultat algorithme": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/Teckel-Resultat-Algo.png",
+                    "Marché": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/Teckel-marche.png",
+                    "VF Accueil": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/Teckel-VF-Accueil.png",
+                    "VF User Connecté": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/Teckel-VF-Connecte.png",
+                    "VF Booster": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/Teckel-VF-Booster.png",
+                    "VF Collection": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/Teckel-VF-collection.png",
+                    "Carte V1": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/Carte-V1.png",
+                    "Cartes VF": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/Carte-VF.png"
+                }
+            }, {
+                "id": "projet-hokusai-la-vague-du-trait-1761216283203",
+                "title": "Hokusai, la vague du trait",
+                "tagline": "Quand le dessin devient mouvement, et le papier devient mer.",
+                "logline": "INT. BÂTIMENT MMI — AVRIL 2025.\n\nSous la lumière froide des écrans, une consigne tombe : créer une affiche sur un artiste.\nKylian choisit Hokusai — le maître de l’estampe, l’homme derrière « La Grande Vague ». \nSon objectif : traduire la puissance du geste et la poésie du trait. [Recto]\nEntre tradition et modernité,[Page1] le projet explore l’équilibre entre le minimalisme japonais [Page2et3] et la composition graphique contemporaine.[Page4]",
+                "tech": [
+                    "Design Graphique"
+                ],
+                "liveLink": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/Hokusai.pdf",
+                "repoLink": "#",
+                "images": {
+                    "Page1": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/P1.jpeg",
+                    "Page2et3": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/P2.jpeg",
+                    "Page4": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/P4.jpeg",
+                    "Recto": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/Recto.jpg"
+                }
+            },
+            {
+                "id": "projet-site-de-quiz-audio-1761219076919",
+                "title": "Site de quiz audio",
+                "tagline": "Quand le son devient matière, et l’écoute, un terrain d’exploration.",
+                "logline": "INT. BÂTIMENT MMI — MAI 2025.\n\nSous le néon blanc d’une salle de travaux dirigés, les sons remplacent les images.\nLa consigne est simple : concevoir une application de quiz audio.\nMais derrière cette simplicité, un défi : faire entendre la différence.\n\nKylian décide de créer une expérience où l’oreille devient l’outil principal.\nIci, pas de visuels éclatants ni de grandes animations — seulement le son, la perception, et la curiosité de l’utilisateur. [Index]\nTrois types d’exercices rythment le parcours : reconnaître un extrait dégradé parmi deux, identifier un effet sonore appliqué, ou classer des versions d’un même son selon leur qualité. [Start]\nChaque interaction est un test d’attention : apprendre à écouter, à comparer, à douter. [Question]\n\nDerrière l’écran, le projet repose sur une structure solide :\nune base de données MySQL relie questions, sons et utilisateurs, tandis que le PHP (PDO) gère les réponses, les scores et l’évolution de chacun. [Resultat]\nJavaScript orchestre la dynamique : lecture des extraits, vérification instantanée, feedback visuel.\nEt Tailwind CSS façonne une interface épurée, responsive, pensée pour disparaître derrière l’essentiel — le son. [Liste de fichier]\n\nCe travail allie expérience utilisateur et conception technique, entre l’analyse auditive et la logique du code.\nUn projet où chaque clic devient écoute, et chaque erreur, une leçon d’oreille.",
+                "tech": [
+                    "PHP (PDO)",
+                    "MySQL",
+                    "JavaScript",
+                    "Tailwind CSS",
+                    "architecture MVC simplifiée."
+                ],
+                "liveLink": "#",
+                "repoLink": "#",
+                "images": {
+                    "Index": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/SAE203-Index.png",
+                    "Start": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/SAE203-Start.png",
+                    "Resultat": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/SAE203-Resultat.png",
+                    "Question": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/SAE203-Question.png",
+                    "Liste de fichier": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/SAE203-Liste-fichier.png"
+                }
+            },
+            {
+                "id": "projet-geek-life-projet-universitaire-1761227841015",
+                "title": "GEEK LIFE — Projet Universitaire",
+                "tagline": "Une affiche + un bureau d’ordinateur : colorée et pleine de nostalgie.",
+                "logline": "INT. BÂTIMENT MMI — FÉVRIER 2025.\n\nSous la lumière bleutée des écrans, une consigne tombe : créer une affiche pour le festival Geek Life de Laval.\nUn événement consacré à la culture pop, au jeu vidéo, au manga et au cosplay — un lieu où toutes les passions numériques se rencontrent.\n\n[Affiche VF]\n\nKylian eu une idée... Celle d’adopter une esthétique rétro-digitale, inspirée des interfaces Windows 98.\nChaque information du festival devient une fenêtre : Culture_Japonaise.exe, Jeux.fr, PrendreSesPlaces.exe.\nLe spectateur n’est plus simple lecteur, mais véritable utilisateur d’un univers visuel interactif.\n\nLes tons roses et bleus pastel évoquent la douceur d’un monde numérique ancien,\ntandis que les personnages iconiques — Pikachu, Yoda, Goku, Steve de Minecraft — incarnent la diversité de la culture geek.\nLes éléments se superposent comme des onglets ouverts, formant une composition ludique et organisée, entre nostalgie et modernité.\n\nL’affiche devient un bureau virtuel :\nchaque bloc informe, attire ou amuse,\ndu QR code menant aux billets, qui eux aussi on été fais dans ce style [Billet]\njusqu’aux logos [Logo] [Logo noir et blanc] des partenaires rappelant la dimension réelle de l’événement.\nUn plan [Plan] de l'événement a aussi été réalisé pour englober complètement le projet\n\nUn travail mêlant graphisme, culture et communication,\noù la nostalgie numérique rencontre la mise en page contemporaine.\nUne création colorée et accessible, pensée pour parler à toutes les générations de joueurs et de passionnés, elle ne s'arrête pas une simple affiche\n\nSTYLE : Esthétique Y2K – Interface rétro-informatique – Couleurs pop pastel\n",
+                "tech": [
+                    "LOGICIEL : Suite Affinity"
+                ],
+                "liveLink": "#",
+                "repoLink": "#",
+                "images": {
+                    "Affiche VF": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/Affiche/Affiche-VF.jpg",
+                    "Billet": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/Affiche/Ticket.jpg",
+                    "Logo": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/Affiche/Logo.png",
+                    "Logo noir et blanc": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/Affiche/Logo_N-B.png",
+                    "Plan": "https://perso.univ-lemans.fr/~i2300860/Image_portfolio/Affiche/Plan.png"
+                }
+            },
+            {
+                id: 'projet-panel-htdocs',
+                title: 'Panel de Développement Web',
+                tagline: 'Un tableau de bord personnalisé pour optimiser le workflow de développement.',
+                logline: "INT. ATELIER DE CRÉATION DE KYLIAN - ENTRE 2023 ET 2025. [br][br]"
+                    + "ACTION : De sa propre initiative, Kylian décide d'optimiser son environnement de travail. En adaptant un code open source de CodePen, il forge un panel de développement sur-mesure. Liens utiles, génération de templates (HTML/CSS, Tailwind), et navigation simplifiée dans les dossiers HTDocs : un outil conçu pour l'efficacité.",
+                tech: ['HTML', 'CSS', 'JavaScript', 'CodePen'],
+                liveLink: '#',
+                repoLink: '#'
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const body = document.body;
+            const titlePage = document.getElementById('title-page');
+            const scriptContent = document.getElementById('script-content');
+            const startBtn = document.getElementById('start-reading-btn');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const contentSections = document.querySelectorAll('.content-section');
+            const projectListContainer = document.getElementById('project-list');
+            const projectDetailsContainer = document.getElementById('project-details');
+            const themeToggleBtn = document.getElementById('theme-toggle-btn');
+            const previewContainer = document.getElementById('image-preview-container');
+            const previewImg = document.getElementById('preview-img');
+            const imageViewer = document.getElementById('image-viewer');
+            const viewerImg = document.getElementById('viewer-img');
+            const closeViewerBtn = document.getElementById('close-viewer-btn');
+            const viewerBg = document.getElementById('viewer-bg');
+
+            /* ... (Logique du thème, start, navigation inchangée) ... */
+            themeToggleBtn.addEventListener('click', () => { body.classList.toggle('dark-mode'); if (body.classList.contains('dark-mode')) { themeToggleBtn.textContent = 'Passer au blanc'; localStorage.setItem('theme', 'dark'); } else { themeToggleBtn.textContent = 'Passer au noir'; localStorage.setItem('theme', 'light'); } });
+            const savedTheme = localStorage.getItem('theme'); if (savedTheme === 'dark') { body.classList.add('dark-mode'); themeToggleBtn.textContent = 'Passer au blanc'; }
+            startBtn.addEventListener('click', () => { titlePage.style.display = 'none'; scriptContent.classList.remove('hidden-section'); scriptContent.classList.add('fade-in'); });
+            navLinks.forEach(link => { link.addEventListener('click', () => { const targetId = link.dataset.target; navLinks.forEach(l => l.classList.remove('active')); link.classList.add('active'); contentSections.forEach(section => { section.classList.toggle('hidden-section', section.id !== targetId); if (section.id === targetId) { section.classList.add('fade-in'); } }); }); });
+
+
+            // --- Affichage des projets ---
+            function renderProjectList() {
+                projectListContainer.innerHTML = projectsData.map(p => `<p>- <span class="script-link project-link" data-project-id="${p.id}">${p.title.toUpperCase()}</span> : ${p.tagline}</p>`).join('');
+            }
+
+            function displayProject(projectId) {
+                const project = projectsData.find(p => p.id === projectId);
+                if (!project) return;
+
+                function processLogline(logline, images = {}) {
+                    if (!logline) return '';
+                    const loglineWithBreaks = logline.replace(/\n/g, '<br>');
+                    const regex = /\[([^\]]+)\]/g;
+                    return loglineWithBreaks.replace(regex, (match, markerText) => {
+                        const cleanMarker = markerText.trim();
+                        if (cleanMarker.toLowerCase() === 'br') { return '<br>'; }
+                        const imageUrl = images[cleanMarker];
+                        if (imageUrl) { return `<a href="#" class="script-link image-preview-link" data-image-url="${imageUrl}">[${markerText}]</a>`; }
+                        return match;
+                    });
+                }
+
+                const processedLogline = processLogline(project.logline, project.images);
+
+                // --- LOGIQUE FINALE POUR LES LIENS ---
+                let liveLinkHTML = '';
+                if (project.liveLink && project.liveLink !== '#') {
+                    // On vérifie si le lien se termine par .pdf
+                    const isPdf = project.liveLink.toLowerCase().endsWith('.pdf');
+
+                    // Si c'est un PDF, on ajoute l'attribut 'download'.
+                    // Sinon, l'attribut sera une chaîne vide et n'aura aucun effet.
+                    const downloadAttr = isPdf ? 'download' : '';
+
+                    liveLinkHTML = `<a href="${project.liveLink}" target="_blank" ${downloadAttr} class="script-link">[DÉCOUVRIR +]</a>`;
+                }
+
+                let repoLinkHTML = '';
+                if (project.repoLink && project.repoLink !== '#') {
+                    repoLinkHTML = `<a href="${project.repoLink}" target="_blank" class="script-link">[LIRE LE SCRIPT (CODE)]</a>`;
+                }
+
+                projectDetailsContainer.innerHTML = `
+        <div class="fade-in">
+            <div class="character"><p>${project.title.toUpperCase()}</p></div>
+            <div class="action">${processedLogline}</div>
+            <div class="action"><span class="font-bold">TECHNOLOGIES :</span> ${project.tech.join(', ')}.</div>
+            <div class="action text-center mt-4">
+                ${liveLinkHTML}
+                ${(liveLinkHTML && repoLinkHTML) ? '<span class="mx-2">/</span>' : ''}
+                ${repoLinkHTML}
+            </div>
+        </div>`;
+
+                document.querySelectorAll('.project-link').forEach(link => {
+                    link.classList.toggle('active', link.dataset.projectId === projectId);
+                });
+            }
+
+            projectListContainer.addEventListener('click', (e) => { if (e.target.classList.contains('project-link')) { displayProject(e.target.dataset.projectId); } });
+
+            // --- Logique de la prévisualisation au survol (inchangée) ---
+            projectDetailsContainer.addEventListener('mouseover', (e) => { if (e.target.classList.contains('image-preview-link')) { previewImg.src = e.target.dataset.imageUrl; previewContainer.style.opacity = '1'; } });
+            projectDetailsContainer.addEventListener('mouseout', (e) => { if (e.target.classList.contains('image-preview-link')) { previewContainer.style.opacity = '0'; } });
+            projectDetailsContainer.addEventListener('mousemove', (e) => { previewContainer.style.left = e.clientX + 20 + 'px'; previewContainer.style.top = e.clientY + 20 + 'px'; });
+
+            projectDetailsContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('image-preview-link')) {
+                    e.preventDefault(); // Empêche le lien de remonter la page
+                    const imgUrl = e.target.dataset.imageUrl;
+                    viewerImg.src = imgUrl; // On charge l'image dans la visionneuse
+                    imageViewer.classList.remove('hidden'); // On affiche la visionneuse
+                }
+            });
+
+            function closeImageViewer() {
+                imageViewer.classList.add('hidden');
+                viewerImg.src = ""; // On vide la source pour économiser la mémoire
+            }
+
+            closeViewerBtn.addEventListener('click', closeImageViewer);
+            viewerBg.addEventListener('click', closeImageViewer); // Cliquer sur le fond ferme aussi
+            document.addEventListener('keydown', (e) => {
+                // Fermer avec la touche "Échap"
+                if (e.key === 'Escape' && !imageViewer.classList.contains('hidden')) {
+                    closeImageViewer();
+                }
+            });
+
+            // --- Initialisation ---
+            document.querySelector('[data-target="about"]').click();
+            renderProjectList();
+            if (projectsData.length > 0) { displayProject(projectsData[0].id); }
+        });
+    </script>
+<script type="text/javascript"
+src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js">
+</script>
+<script type="text/javascript">
+(function(){
+emailjs.init({
+publicKey: "Ryf7p5TDYCAk5MXne",
+});
+})();
+</script>
+<script type="text/javascript">
+    document.getElementById('contact-form').addEventListener('submit', function(event) {
+        event.preventDefault();  // Empêche le formulaire de se soumettre de manière traditionnelle
+
+        // Récupère les valeurs du formulaire
+        var params = {
+            name: document.getElementById('name').value,
+            email: document.getElementById('email').value,
+            message: document.getElementById('message').value,
+            time: new Date().toLocaleString()  // Ajoute la date et l'heure du message
+        };
+
+        // Envoie l'email via EmailJS avec ton Service ID et Template ID
+        emailjs.send("service_mefs8bf", "template_xxweg5a", params)
+            .then(function(response) {
+                // Affiche la notification
+                var notification = document.getElementById('notification');
+                notification.style.display = 'block';  // Affiche la notification
+                setTimeout(function() {
+                    notification.style.display = 'none';  // Cache la notification après 3 secondes
+                }, 5000);
+
+                document.getElementById('contact-form').reset();  // Réinitialise le formulaire
+            }, function(error) {
+                alert('Une erreur est survenue, réessayez plus tard.');
+                console.log(error); // Affiche l'erreur dans la console pour un meilleur débogage
+            });
+    });
+
+    
+</script>
+
+
+    
+</body>
+
+</html>
